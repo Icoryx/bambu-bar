@@ -42,7 +42,7 @@ function Read-Pin([string] $path) {
 $rainmeter = Read-Pin (Join-Path $repo 'rainmeter/version.txt')
 $gpl = Join-Path $PSScriptRoot 'licenses/GPL-2.0.txt'
 if (-not (Test-Path (Join-Path $App 'Rainmeter'))) {
-  # Bambu Bar Build: the installer doesn't carry Rainmeter; its optional "Desktop widgets" task downloads it.
+  # This fork's installer doesn't carry Rainmeter; its optional "Desktop widgets" task downloads it.
   Add-Section "Rainmeter $($rainmeter.version) (Rainmeter\, optional)" @"
 Rainmeter draws the desktop widgets. It is not part of this installer: when you choose "Desktop widgets", the
 installer downloads it unmodified from the Rainmeter project ($($rainmeter.url)), checks its SHA-256

@@ -1,5 +1,5 @@
 @echo off
-rem Builds the Bambu Bar Build installer from source: double-click this file, or run it from a terminal.
+rem Builds the Bambu Bar installer from source: double-click this file, or run it from a terminal.
 rem Everything it does is in windows\build.ps1 (options: -Arch x64^|arm64, -FFmpeg ^<folder^>, -SkipPrerequisites).
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0windows\build.ps1" %*
 set result=%errorlevel%

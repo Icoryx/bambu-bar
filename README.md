@@ -1,17 +1,17 @@
 # Bambu Bar
 
 > [!NOTE]
-> **This is Bambu Bar Build**, a community fork that only adds an easy way to install the Windows app from its open
-> source code. The app itself is [Bambu Bar](https://github.com/clever-mechanisms/bambu-bar) by Clever Mechanisms,
-> unchanged apart from a hint when the desktop widgets can't run. If you like it, consider buying the creator's
+> **This fork adds a free, ready-to-run Windows installer** for [Bambu Bar](https://github.com/clever-mechanisms/bambu-bar)
+> by Clever Mechanisms, built from its open source code, plus a few small quality-of-life changes (such as a hint when
+> the desktop widgets can't run). If you like the app, consider buying the creator's
 > [Supporter license](https://bambubar.app/download): it pays for the app, and gives you signed builds and automatic updates.
 >
-> **Install on Windows:** download `Bambu-Bar-Build-<version>-windows-x64.exe` (or `-arm64.exe` for Windows on ARM)
-> from the [latest release](https://github.com/Icoryx/bambu-bar-build/releases/latest) and run it. It isn't signed,
+> **Install on Windows:** download `Bambu-Bar-<version>-windows-x64.exe` (or `-arm64.exe` for Windows on ARM)
+> from the [latest release](https://github.com/Icoryx/bambu-bar/releases/latest) and run it. It isn't signed,
 > so Windows SmartScreen warns you: click **More info**, then **Run anyway**. The camera works out of the box; tick
 > **Desktop widgets (Rainmeter)** in the installer if you want widgets, and it downloads
-> [Rainmeter](https://www.rainmeter.net) for them. Already have the official Bambu Bar? The installer offers to replace
-> it and keeps your printers and settings.
+> [Rainmeter](https://www.rainmeter.net) for them. Bambu Bar already installed? The installer replaces it (after
+> asking) and keeps your printers and settings.
 >
 > **Build it yourself instead:** clone this repository and double-click `build-windows.cmd`. It installs the .NET 10
 > SDK and Inno Setup if they're missing (with winget), builds the app, adds FFmpeg (built in WSL if you have it,

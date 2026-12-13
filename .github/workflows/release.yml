@@ -1,6 +1,6 @@
 name: Release
 
-# Bambu Bar Build: builds the Windows installers with windows/build.ps1 (the same script people run at home) and, for a
+# This fork (Icoryx/bambu-bar): builds the Windows installers with windows/build.ps1 (the same script people run at home) and, for a
 # tag vX.Y.Z, publishes them as a GitHub Release with FFmpeg's zips (build.ps1 downloads those when WSL is missing)
 # and SHA256SUMS.txt. Run it by hand (Actions > Release > Run workflow) to get the installers as artifacts only.
 #
@@ -83,7 +83,7 @@ jobs:
           Get-ChildItem $out | Format-Table Name, Length
       - uses: actions/upload-artifact@v7
         with:
-          name: Bambu-Bar-Build-windows-${{ matrix.arch }}
+          name: Bambu-Bar-windows-${{ matrix.arch }}
           path: build/release/
           if-no-files-found: error
 
@@ -98,7 +98,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          pattern: Bambu-Bar-Build-windows-*
+          pattern: Bambu-Bar-windows-*
           path: release
           merge-multiple: true
       - name: Checksums
@@ -113,12 +113,12 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           cat > notes.md <<EOF
-          Bambu Bar ${TAG#v} for Windows, built from source by this repository's GitHub Actions (unsigned).
+          Bambu Bar ${TAG#v} for Windows: the installer with FFmpeg for the camera and optional desktop widgets, built from source by this repository's GitHub Actions (unsigned).
 
-          **Download:** \`Bambu-Bar-Build-${TAG#v}-windows-x64.exe\` for most PCs, \`…-arm64.exe\` for Windows on ARM.
+          **Download:** \`Bambu-Bar-${TAG#v}-windows-x64.exe\` for most PCs, \`…-arm64.exe\` for Windows on ARM.
           Windows SmartScreen warns about unsigned installers: click **More info**, then **Run anyway**.
 
           The camera's FFmpeg is included. Desktop widgets are optional: the installer offers to download Rainmeter.
           \`ffmpeg-win-*.zip\` are the same FFmpeg DLLs on their own (LGPL 2.1+, source offer inside), for building at home.
           EOF
-          gh release create "$TAG" release/* --title "Bambu Bar Build ${TAG#v}" --notes-file notes.md --generate-notes
+          gh release create "$TAG" release/* --title "Bambu Bar ${TAG#v}" --notes-file notes.md --generate-notes

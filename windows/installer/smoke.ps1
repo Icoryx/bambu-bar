@@ -6,11 +6,11 @@
 param([Parameter(Mandatory)] [string] $Installer, [Parameter(Mandatory)] [string] $Out)
 $ErrorActionPreference = 'Stop'
 New-Item -ItemType Directory -Force $Out | Out-Null
-$app = Join-Path $env:LOCALAPPDATA 'Programs\Bambu Bar Build'
+$app = Join-Path $env:LOCALAPPDATA 'Programs\Bambu Bar'
 $classes = 'HKCU:\Software\Classes'
 $run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
-$uninstallKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{CBF41320-0730-46EF-AF14-D5AD0D6256CE}_is1'
-$shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) 'Bambu Bar Build.lnk'
+$uninstallKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{4EE34AFD-22B6-4447-84F3-ED113FD0A4F1}_is1'
+$shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) 'Bambu Bar.lnk'
 $userData = Join-Path $env:APPDATA 'Bambu Bar'
 
 # 1. Install.

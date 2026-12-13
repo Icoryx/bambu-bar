@@ -1,5 +1,5 @@
 ; Bambu Bar for Windows: the installer (ledger P5.1, O10). Inno Setup 6.3 or later, per user, no admin: installs to
-; %LOCALAPPDATA%\Programs\Bambu Bar Build. One installer per architecture, built from the install image CI stages in
+; %LOCALAPPDATA%\Programs\Bambu Bar. One installer per architecture, built from the install image CI stages in
 ; build\windows\<rid>\ (dotnet publish + ffmpeg\ + Rainmeter\ + Skins\ + LICENSE.txt + THIRD-PARTY-NOTICES.txt):
 ;
 ;   ISCC /DAppVersion=3.0.0 /DArch=x64 /DSourceDir=<repo>\build\windows\win-x64 /DOutputDir=<repo>\build\installer BambuBar.iss
@@ -32,15 +32,13 @@
   #define OutputDir "..\..\build\installer"
 #endif
 
-; Bambu Bar Build (this fork): its own name, publisher and AppId, so it never takes the place of the official installer's
-; entry. Rainmeter is bundled when the image has Rainmeter\ (as upstream's CI stages it); otherwise the installer offers
+; This fork (github.com/Icoryx/bambu-bar) installs the same Bambu Bar with the same AppId, so it updates or replaces any
+; Bambu Bar installed for this user, and is replaced by any later one; only the publisher and links point here.
+; Rainmeter is bundled when the image has Rainmeter\ (as upstream's CI stages it); otherwise the installer offers
 ; it as the optional task "Desktop widgets" and downloads the installer pinned in rainmeter\version.txt (SHA-256
 ; checked), installs it portably and keeps only what the skins need, as rainmeter\ci\payload.ps1 does.
-#define BuildName "Bambu Bar Build"
 #define BuildPublisher "Bambu Bar Community"
-#define BuildUrl "https://github.com/Icoryx/bambu-bar-build"
-; The official installer's AppId: offered to be uninstalled first, since both would share settings and sign-in.
-#define OfficialAppId "{4EE34AFD-22B6-4447-84F3-ED113FD0A4F1}"
+#define BuildUrl "https://github.com/Icoryx/bambu-bar"
 #define BundlesRainmeter DirExists(AddBackslash(SourceDir) + "Rainmeter")
 
 #if !BundlesRainmeter
@@ -82,10 +80,10 @@
 
 [Setup]
 ; Never change AppId: updates find the installed copy by it.
-AppId={{CBF41320-0730-46EF-AF14-D5AD0D6256CE}
-AppName={#BuildName}
+AppId={{4EE34AFD-22B6-4447-84F3-ED113FD0A4F1}
+AppName=Bambu Bar
 AppVersion={#AppVersion}
-AppVerName={#BuildName} {#AppVersion}
+AppVerName=Bambu Bar {#AppVersion}
 AppPublisher={#BuildPublisher}
 AppPublisherURL={#BuildUrl}
 AppSupportURL={#BuildUrl}/issues
@@ -93,10 +91,10 @@ AppUpdatesURL={#BuildUrl}/releases
 ; Bambu Bar's own copyright and license, which the MIT License asks to keep with every copy.
 AppCopyright=Copyright (C) 2026 NINA LABS, LLC. MIT License.
 VersionInfoVersion={#AppVersion}.0
-VersionInfoProductName={#BuildName}
-VersionInfoDescription={#BuildName} Setup
+VersionInfoProductName=Bambu Bar
+VersionInfoDescription=Bambu Bar Setup
 PrivilegesRequired=lowest
-DefaultDirName={autopf}\{#BuildName}
+DefaultDirName={autopf}\Bambu Bar
 DisableDirPage=yes
 DisableProgramGroupPage=yes
 DisableReadyPage=yes
@@ -114,9 +112,9 @@ WizardSmallImageFile=art\small-*.bmp
 DisableWelcomePage=no
 SetupIconFile=..\src\BambuBar.Windows\Assets\BambuBar.ico
 UninstallDisplayIcon={app}\BambuBar.exe
-UninstallDisplayName={#BuildName}
+UninstallDisplayName=Bambu Bar
 OutputDir={#OutputDir}
-OutputBaseFilename=Bambu-Bar-Build-{#AppVersion}-windows-{#Arch}
+OutputBaseFilename=Bambu-Bar-{#AppVersion}-windows-{#Arch}
 Compression=lzma2/max
 SolidCompression=yes
 #ifdef SignTool
@@ -128,16 +126,15 @@ SignedUninstaller=yes
 Name: "en"; MessagesFile: "compiler:Default.isl"
 
 [Messages]
-WelcomeLabel1=Welcome to {#BuildName}
-WelcomeLabel2=Your Bambu Lab printers in the Windows tray: the print's progress at a glance, the camera, filament, alerts, and widgets for your desktop.%n%n{#BuildName} is Bambu Bar {#AppVersion}, built from its open source code by the community. It installs just for you; no administrator needed.
+WelcomeLabel1=Welcome to Bambu Bar
+WelcomeLabel2=Your Bambu Lab printers in the Windows tray: the print's progress at a glance, the camera, filament, alerts, and widgets for your desktop.%n%nBambu Bar {#AppVersion} installs just for you; no administrator needed.
 FinishedHeadingLabel=Bambu Bar is ready
 FinishedLabel=Bambu Bar lives in the tray, by the clock. If Windows tucked its icon away, click ^ there and drag it onto the taskbar.
 FinishedLabelNoIcons=Bambu Bar lives in the tray, by the clock. If Windows tucked its icon away, click ^ there and drag it onto the taskbar.
 
 [CustomMessages]
 en.RemoveUserData=Also remove your Bambu Bar settings, print history and widgets from this PC?%n%nPrinter access codes and the supporter license stay in Windows Credential Manager.
-en.ReplaceOfficial=The official Bambu Bar is installed on this PC. It and {#BuildName} share their settings, sign-in and links, so they shouldn't be installed side by side.%n%nUninstall the official Bambu Bar now? Your printers, settings and history are kept.
-en.ReplaceOfficialFailed=The official Bambu Bar couldn't be uninstalled (%1). Remove it in Settings > Apps > Installed apps, then run this installer again.
+en.AlreadyInstalled=Bambu Bar %1 is already installed on this PC.%n%nReplace it with Bambu Bar {#AppVersion}? Your printers, settings and history are kept.
 #if !BundlesRainmeter
 en.RainmeterTask=Desktop widgets (Rainmeter): downloads Rainmeter {#RainmeterVersion} from the Rainmeter project on GitHub
 en.RainmeterDownloading=Downloading Rainmeter for the desktop widgets...
@@ -159,7 +156,7 @@ Type: filesandordirs; Name: "{app}\Skins"
 Source: "{#SourceDir}\*"; Excludes: "*.pdb"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{autoprograms}\{#BuildName}"; Filename: "{app}\BambuBar.exe"; AppUserModelID: "{#AppUserModelId}"
+Name: "{autoprograms}\Bambu Bar"; Filename: "{app}\BambuBar.exe"; AppUserModelID: "{#AppUserModelId}"
 
 [Registry]
 ; bambubar:// links (widget clicks, toasts), as Platform\Registration.cs writes them too.
@@ -174,7 +171,7 @@ Root: HKCU; Subkey: "Software\Classes\AppUserModelId\{#AppUserModelId}"; ValueTy
 [Run]
 ; After a silent update: back as it was (the tray only when it had been started that way).
 Filename: "{app}\BambuBar.exe"; Parameters: "{code:RelaunchParameters}"; Flags: nowait; Check: RelaunchAfterSilentInstall
-Filename: "{app}\BambuBar.exe"; Description: "{cm:LaunchProgram,{#BuildName}}"; Flags: postinstall nowait skipifsilent
+Filename: "{app}\BambuBar.exe"; Description: "{cm:LaunchProgram,Bambu Bar}"; Flags: postinstall nowait skipifsilent
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}"
@@ -234,40 +231,23 @@ begin
   if Result then Sleep(1000);
 end;
 
-{ The official installer's entry, if Bambu Bar from bambubar.app (or built with upstream's BambuBar.iss) is installed
-  for this user. }
-function OfficialUninstaller(var Command: String): Boolean;
-begin
-  Result := RegQueryStringValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{#OfficialAppId}_is1',
-    'UninstallString', Command) and (Command <> '');
-end;
-
-{ Offers to uninstall the official Bambu Bar, silently and keeping the user's data (no /PURGE). Silent installs leave
-  it alone. Returns an error for PrepareToInstall, or ''. }
-function ReplaceOfficial: String;
+{ Bambu Bar is installed once per user, whichever installer put it there (bambubar.app's, upstream's or this fork's:
+  they share the AppId). An interactive install over one asks first; No ends setup and leaves it as it is. Silent
+  installs (updates) go ahead. }
+function InitializeSetup: Boolean;
 var
-  Command: String;
-  Code: Integer;
+  Installed: String;
 begin
-  Result := '';
-  if WizardSilent or not OfficialUninstaller(Command) then Exit;
-  if MsgBox(CustomMessage('ReplaceOfficial'), mbConfirmation, MB_YESNO) <> IDYES then Exit;
-  Log('Uninstalling the official Bambu Bar: ' + Command);
-  if not Exec(RemoveQuotes(Command), '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART', '', SW_HIDE, ewWaitUntilTerminated, Code) then
-    Result := FmtMessage(CustomMessage('ReplaceOfficialFailed'), [SysErrorMessage(Code)])
-  else if OfficialUninstaller(Command) then
-    { Inno's uninstaller hands over to a copy of itself in the temporary folder: give that a moment to finish. }
-  begin
-    Sleep(3000);
-    if OfficialUninstaller(Command) then
-      Result := FmtMessage(CustomMessage('ReplaceOfficialFailed'), ['exit code ' + IntToStr(Code)]);
-  end;
+  Result := True;
+  if WizardSilent then Exit;
+  if not RegQueryStringValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{4EE34AFD-22B6-4447-84F3-ED113FD0A4F1}_is1',
+    'DisplayVersion', Installed) then Exit;
+  Result := MsgBox(FmtMessage(CustomMessage('AlreadyInstalled'), [Installed]), mbConfirmation, MB_YESNO) = IDYES;
 end;
 
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
-  Result := ReplaceOfficial;
-  if Result <> '' then Exit;
+  Result := '';
   WasInTray := False;
   WasRunning := StopOurProcesses(WasInTray);
 end;
@@ -317,7 +297,8 @@ function SetUpRainmeter: String;
 var
   Setup, Portable, Target: String;
   Find: TFindRec;
-  Code: Integer;
+  Code, I: Integer;
+  Ignored: Boolean;
 begin
   Result := '';
   Portable := ExpandConstant('{tmp}\rainmeter-portable');
@@ -336,6 +317,13 @@ begin
   begin
     Result := SysErrorMessage(Code);
     Exit;
+  end;
+  { Rainmeter's installer starts the Rainmeter it installed, with its example skins (illustro) on the desktop: stop it
+    at once. It may start a moment after the installer ends, so keep looking for a few seconds. }
+  for I := 1 to 10 do
+  begin
+    StopProcesses('Rainmeter.exe', AddBackslash(Portable), Ignored);
+    Sleep(500);
   end;
   if not FileExists(Portable + '\Rainmeter.exe') then
   begin

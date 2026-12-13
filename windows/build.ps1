@@ -1,4 +1,4 @@
-# Builds the Bambu Bar Build installer from source, in one go (Windows PowerShell 5.1 or PowerShell 7):
+# Builds the Bambu Bar installer from source, in one go (Windows PowerShell 5.1 or PowerShell 7):
 #
 #   1. installs what's missing, with winget: the .NET 10 SDK and Inno Setup 6
 #   2. publishes the app (self-contained BambuBar.exe)
@@ -28,7 +28,7 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 $repo = Split-Path $PSScriptRoot -Parent
 $rid = "win-$Arch"
-$fork = 'Icoryx/bambu-bar-build'
+$fork = 'Icoryx/bambu-bar'
 if (-not $Out) { $Out = Join-Path $repo 'build' }
 $stage = Join-Path $Out "local\$rid"
 $installerOut = Join-Path $Out 'installer'
@@ -180,10 +180,10 @@ Write-Step 'Building the installer'
 New-Item -ItemType Directory -Force $installerOut | Out-Null
 & $iscc /Q "/DAppVersion=$version" "/DArch=$Arch" "/DSourceDir=$stage" "/DOutputDir=$installerOut" (Join-Path $repo 'windows\installer\BambuBar.iss')
 if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed (exit code $LASTEXITCODE)." }
-$installer = Join-Path $installerOut "Bambu-Bar-Build-$version-windows-$Arch.exe"
+$installer = Join-Path $installerOut "Bambu-Bar-$version-windows-$Arch.exe"
 $hash = (Get-FileHash $installer -Algorithm SHA256).Hash.ToLowerInvariant()
 
 Write-Host ''
-Write-Host 'Done. Run the installer to install or update Bambu Bar Build:' -ForegroundColor Green
+Write-Host 'Done. Run the installer to install or update Bambu Bar:' -ForegroundColor Green
 Write-Host "  $installer"
 Write-Host "  $([math]::Round((Get-Item $installer).Length / 1MB, 1)) MB, SHA-256 $hash"
