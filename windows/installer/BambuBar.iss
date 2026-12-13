@@ -126,7 +126,7 @@ Name: "en"; MessagesFile: "compiler:Default.isl"
 
 [Messages]
 WelcomeLabel1=Welcome to Bambu Bar
-WelcomeLabel2=Your Bambu Lab printers in the Windows tray: the print's progress at a glance, the camera, filament, alerts, and widgets for your desktop.%n%nBambu Bar {#AppVersion} installs just for you; no administrator needed.
+WelcomeLabel2=Your Bambu Lab printers in the Windows tray: the print's progress at a glance, the camera, filament, alerts, and widgets for your desktop.%n%nBambu Bar {#AppVersion} installs just for you; no administrator needed.%n%nThis is an unofficial community build of Bambu Bar's open source code (MIT License), made at {#BuildUrl}. It isn't made or supported by Clever Mechanisms, Bambu Bar's creator.
 FinishedHeadingLabel=Bambu Bar is ready
 FinishedLabel=Bambu Bar lives in the tray, by the clock. If Windows tucked its icon away, click ^ there and drag it onto the taskbar.
 FinishedLabelNoIcons=Bambu Bar lives in the tray, by the clock. If Windows tucked its icon away, click ^ there and drag it onto the taskbar.

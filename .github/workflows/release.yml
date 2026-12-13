@@ -1,10 +1,11 @@
 name: Release
 
 # This fork (Icoryx/bambu-bar): builds the Windows installers with windows/build.ps1 (the same script people run at home) and, for a
-# tag vX.Y.Z, publishes them as a GitHub Release with FFmpeg's zips (build.ps1 downloads those when WSL is missing)
-# and SHA256SUMS.txt. Run it by hand (Actions > Release > Run workflow) to get the installers as artifacts only.
+# tag vX.Y.Z, publishes them as a GitHub Release with the unsigned Mac app, FFmpeg's zips (build.ps1 downloads those
+# when WSL is missing) and SHA256SUMS.txt. Run it by hand (Actions > Release > Run workflow) to get them as artifacts only.
 #
 #   git tag v3.2.1 && git push origin v3.2.1        # the tag must match MARKETING_VERSION in project.yml
+#   git tag v3.2.1-2 && git push origin v3.2.1-2    # a new build of the same app version (installer/packaging changes)
 
 on:
   push:
@@ -64,7 +65,7 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         run: |
           $version = ./windows/tools/version.ps1
-          if ('${{ github.ref_name }}' -ne "v$version") { throw "Tag ${{ github.ref_name }} isn't v$version (MARKETING_VERSION in project.yml)" }
+          if ('${{ github.ref_name }}' -notmatch "^v$([regex]::Escape($version))(-\d+)?$") { throw "Tag ${{ github.ref_name }} isn't v$version or v$version-<n> (MARKETING_VERSION in project.yml)" }
       - uses: actions/download-artifact@v8
         with:
           name: ffmpeg-windows
@@ -87,10 +88,41 @@ jobs:
           path: build/release/
           if-no-files-found: error
 
+  # The Mac app, as upstream's CI builds it (scripts/package.sh), ad-hoc signed: this fork has no Apple Developer ID,
+  # so it isn't notarized (Gatekeeper asks once: Privacy & Security > Open Anyway) and the desktop widget doesn't load.
+  macos:
+    name: Mac app (unsigned)
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check the tag matches project.yml
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          version=$(sed -n 's/^ *MARKETING_VERSION: *"\{0,1\}\([0-9.]*\).*/\1/p' project.yml | head -1)
+          [[ "${{ github.ref_name }}" =~ ^v${version//./\\.}(-[0-9]+)?$ ]] || { echo "Tag ${{ github.ref_name }} isn't v$version or v$version-<n>"; exit 1; }
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Build and package (ad-hoc signed)
+        env:
+          ALLOW_ADHOC: "1"
+          NO_REVEAL: "1"
+        run: ./scripts/package.sh
+      - name: Verify checksum
+        working-directory: build
+        run: shasum -a 256 -c Bambu-Bar-*-macos.zip.sha256
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Bambu-Bar-macos
+          path: build/Bambu-Bar-*-macos.zip
+          if-no-files-found: error
+
   release:
     name: Publish the release
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: installer
+    needs: [installer, macos]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -98,7 +130,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          pattern: Bambu-Bar-windows-*
+          pattern: Bambu-Bar-*
           path: release
           merge-multiple: true
       - uses: actions/checkout@v7
@@ -126,13 +158,21 @@ jobs:
           GH_REPO: ${{ github.repository }}
           TAG: ${{ github.ref_name }}
         run: |
+          version=${TAG#v}; version=${version%%-*}
           cat > notes.md <<EOF
-          Bambu Bar ${TAG#v} for Windows: the installer with FFmpeg for the camera and optional desktop widgets, built from source by this repository's GitHub Actions (unsigned).
+          Bambu Bar ${version}: an unofficial community build of [Bambu Bar](https://github.com/clever-mechanisms/bambu-bar)'s open source code (MIT License), made by this repository's GitHub Actions. Not made or supported by Clever Mechanisms, and not signed.
 
-          **Download:** \`Bambu-Bar-${TAG#v}-windows-x64.exe\` for most PCs, \`…-arm64.exe\` for Windows on ARM.
+          **Windows:** \`Bambu-Bar-${version}-windows-x64.exe\` for most PCs, \`…-arm64.exe\` for Windows on ARM.
           Windows SmartScreen warns about unsigned installers: click **More info**, then **Run anyway**.
-
           The camera's FFmpeg is included. Desktop widgets are optional: the installer offers to download Rainmeter.
+
+          **Mac** (macOS 26 or later): \`Bambu-Bar-${version}-macos.zip\`. Unzip it and move Bambu Bar.app to Applications. macOS blocks
+          unsigned apps the first time: open it once, click **Done**, then **System Settings → Privacy & Security → Open Anyway**.
+          The desktop widget doesn't work in this build (macOS loads widgets only from apps signed with a paid Apple developer account).
+
+          **Linux:** the creator publishes free packages on [their releases](https://github.com/clever-mechanisms/bambu-bar/releases/latest).
+
+          Other files:
           \`ffmpeg-win-*.zip\` are the same FFmpeg DLLs on their own (LGPL 2.1+), for building at home; \`ffmpeg-*.tar.xz\` is
           the exact FFmpeg source they were built from, with \`windows/ffmpeg/build.sh\` and \`version.txt\` in this repository
           saying how. Every installer has \`THIRD-PARTY-NOTICES.txt\` with the licenses of everything it contains.
@@ -140,4 +180,5 @@ jobs:
           Bambu Bar is made by [Clever Mechanisms](https://github.com/clever-mechanisms/bambu-bar) (MIT License). If you like it,
           consider their [Supporter license](https://bambubar.app/download).
           EOF
-          gh release create "$TAG" release/* --title "Bambu Bar ${TAG#v}" --notes-file notes.md --generate-notes
+          title="Bambu Bar ${version}"; [[ "$TAG" == *-* ]] && title="$title (build ${TAG##*-})"
+          gh release create "$TAG" release/* --title "$title" --notes-file notes.md --generate-notes
