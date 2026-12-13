@@ -1,0 +1,124 @@
+name: Release
+
+# Bambu Bar Build: builds the Windows installers with windows/build.ps1 (the same script people run at home) and, for a
+# tag vX.Y.Z, publishes them as a GitHub Release with FFmpeg's zips (build.ps1 downloads those when WSL is missing)
+# and SHA256SUMS.txt. Run it by hand (Actions > Release > Run workflow) to get the installers as artifacts only.
+#
+#   git tag v3.2.1 && git push origin v3.2.1        # the tag must match MARKETING_VERSION in project.yml
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # The minimal LGPL FFmpeg (windows/ffmpeg/build.sh: source and toolchain pinned with their SHA-256), both arches.
+  ffmpeg:
+    name: FFmpeg for Windows
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/cache@v5
+        id: cache
+        with:
+          path: build/ffmpeg
+          key: ffmpeg-windows-${{ hashFiles('windows/ffmpeg/version.txt', 'windows/ffmpeg/build.sh', 'windows/src/BambuBar.Core/Camera/Decoding/FFmpeg.cs') }}
+      - name: Build
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: bash windows/ffmpeg/build.sh "$RUNNER_TEMP/ffmpeg-work" build/ffmpeg win-x64 win-arm64
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ffmpeg-windows
+          path: build/ffmpeg/
+          if-no-files-found: error
+
+  installer:
+    name: Installer (${{ matrix.arch }})
+    needs: ffmpeg
+    runs-on: windows-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: true
+      matrix:
+        arch: [x64, arm64]
+    env:
+      DOTNET_NOLOGO: 1
+      DOTNET_CLI_TELEMETRY_OPTOUT: 1
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: windows/global.json
+      - name: Check the tag matches project.yml
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          $version = ./windows/tools/version.ps1
+          if ('${{ github.ref_name }}' -ne "v$version") { throw "Tag ${{ github.ref_name }} isn't v$version (MARKETING_VERSION in project.yml)" }
+      - uses: actions/download-artifact@v8
+        with:
+          name: ffmpeg-windows
+          path: build/ffmpeg
+      - name: Inno Setup
+        # On the runner image; installed with Chocolatey if it ever isn't.
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+      - name: Build the installer
+        run: ./windows/build.ps1 -Arch ${{ matrix.arch }} -FFmpeg build/ffmpeg/win-${{ matrix.arch }} -SkipPrerequisites
+      - name: Collect
+        run: |
+          $out = New-Item -ItemType Directory -Force build/release
+          Copy-Item build/installer/*.exe $out
+          Compress-Archive -Path build/ffmpeg/win-${{ matrix.arch }}/* -DestinationPath "$out/ffmpeg-win-${{ matrix.arch }}.zip"
+          Get-ChildItem $out | Format-Table Name, Length
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Bambu-Bar-Build-windows-${{ matrix.arch }}
+          path: build/release/
+          if-no-files-found: error
+
+  release:
+    name: Publish the release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: installer
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: Bambu-Bar-Build-windows-*
+          path: release
+          merge-multiple: true
+      - name: Checksums
+        working-directory: release
+        run: |
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          cat > notes.md <<EOF
+          Bambu Bar ${TAG#v} for Windows, built from source by this repository's GitHub Actions (unsigned).
+
+          **Download:** \`Bambu-Bar-Build-${TAG#v}-windows-x64.exe\` for most PCs, \`…-arm64.exe\` for Windows on ARM.
+          Windows SmartScreen warns about unsigned installers: click **More info**, then **Run anyway**.
+
+          The camera's FFmpeg is included. Desktop widgets are optional: the installer offers to download Rainmeter.
+          \`ffmpeg-win-*.zip\` are the same FFmpeg DLLs on their own (LGPL 2.1+, source offer inside), for building at home.
+          EOF
+          gh release create "$TAG" release/* --title "Bambu Bar Build ${TAG#v}" --notes-file notes.md --generate-notes

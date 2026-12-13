@@ -133,6 +133,16 @@ internal sealed class WidgetsPage(WindowContext ctx) : Page(ctx)
         _add = W.Button(Loc.T("Add Widget"), AddWidget, accent: true, glyph: "");
         _add.IsEnabled = Host is not null;
         if (Host is null) Ui.Tip(_add, Loc.T("Widgets aren't available in this run of Bambu Bar."));
+        // Rainmeter draws the widgets; without it in the install folder an added widget would never appear.
+        if (Host is { RainmeterInstalled: false })
+        {
+            var missing = Loc.T("Desktop widgets need Rainmeter, which isn't installed. Run the Bambu Bar installer again and choose **Desktop widgets (Rainmeter)**.");
+            _add.IsEnabled = false;
+            Ui.Tip(_add, missing.Replace("**", "", StringComparison.Ordinal));
+            var note = W.Note(missing, ThemeKeys.TextPrimary, WRamp.Detail);
+            note.Margin = new Thickness(0, 0, 0, 10);
+            body.Children.Add(note);
+        }
         var row = new WrapPanel { Orientation = Orientation.Horizontal };
         foreach (var part in new FrameworkElement[] { Labeled(Loc.T("Size"), _sizePick), Labeled(Loc.T("Printer"), _printerPick), _add })
         {
@@ -169,7 +179,7 @@ internal sealed class WidgetsPage(WindowContext ctx) : Page(ctx)
 
     private void AddWidget()
     {
-        if (Host is not { } host) return;
+        if (Host is not { RainmeterInstalled: true } host) return;
         try
         {
             host.Add(_addSize, _addSerial);

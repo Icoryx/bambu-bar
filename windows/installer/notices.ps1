@@ -41,6 +41,16 @@ function Read-Pin([string] $path) {
 # pinned tag.
 $rainmeter = Read-Pin (Join-Path $repo 'rainmeter/version.txt')
 $gpl = Join-Path $PSScriptRoot 'licenses/GPL-2.0.txt'
+if (-not (Test-Path (Join-Path $App 'Rainmeter'))) {
+  # Bambu Bar Build: the installer doesn't carry Rainmeter; its optional "Desktop widgets" task downloads it.
+  Add-Section "Rainmeter $($rainmeter.version) (Rainmeter\, optional)" @"
+Rainmeter draws the desktop widgets. It is not part of this installer: when you choose "Desktop widgets", the
+installer downloads it unmodified from the Rainmeter project ($($rainmeter.url)), checks its SHA-256
+and keeps only the files the widgets need. It is licensed under the GNU General Public License version 2 (below);
+its source code is available from $($rainmeter.source).
+Copyright (C) Rainmeter Team and contributors. https://github.com/rainmeter/rainmeter
+"@ @($gpl)
+} else {
 Add-Section "Rainmeter $($rainmeter.version) (Rainmeter\)" @"
 Rainmeter draws the desktop widgets. It is shipped unmodified, as the Rainmeter project builds it
 ($($rainmeter.url)), and is licensed under the GNU General Public License version 2 (below).
@@ -51,6 +61,7 @@ Rainmeter includes LuaJIT, PCRE, zlib, Brotli, fmt, RapidJSON, kiss_fft and othe
 source archive under ThirdParty\.
 Copyright (C) Rainmeter Team and contributors. https://github.com/rainmeter/rainmeter
 "@ @($gpl)
+}
 
 # FFmpeg: LGPL 2.1 or later, with the source offer build.sh wrote.
 $ffmpeg = Join-Path $App 'ffmpeg'

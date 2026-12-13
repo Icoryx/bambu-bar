@@ -56,6 +56,10 @@ public sealed partial class WidgetHost : IDisposable
     private string BambuBarSkins => Path.Combine(SkinsFolder, "BambuBar");
     private string AppIncludePath => Path.Combine(BambuBarSkins, AppInclude);
 
+    /// <summary>Whether our Rainmeter is in the install folder (<c>Rainmeter\Rainmeter.exe</c>). Without it widgets can
+    /// be configured but never appear, so the Widgets page says so instead of adding them.</summary>
+    public bool RainmeterInstalled => File.Exists(_rainmeterExe);
+
     /// <summary>True while at least one desktop widget is configured (cached so routine status reports don't touch the disk).</summary>
     public bool HasWidgets => _hasWidgets;
 

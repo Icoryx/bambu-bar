@@ -1,5 +1,27 @@
 # Bambu Bar
 
+> [!NOTE]
+> **This is Bambu Bar Build**, a community fork that only adds an easy way to install the Windows app from its open
+> source code. The app itself is [Bambu Bar](https://github.com/clever-mechanisms/bambu-bar) by Clever Mechanisms,
+> unchanged apart from a hint when the desktop widgets can't run. If you like it, consider buying the creator's
+> [Supporter license](https://bambubar.app/download): it pays for the app, and gives you signed builds and automatic updates.
+>
+> **Install on Windows:** download `Bambu-Bar-Build-<version>-windows-x64.exe` (or `-arm64.exe` for Windows on ARM)
+> from the [latest release](https://github.com/Icoryx/bambu-bar-build/releases/latest) and run it. It isn't signed,
+> so Windows SmartScreen warns you: click **More info**, then **Run anyway**. The camera works out of the box; tick
+> **Desktop widgets (Rainmeter)** in the installer if you want widgets, and it downloads
+> [Rainmeter](https://www.rainmeter.net) for them. Already have the official Bambu Bar? The installer offers to replace
+> it and keeps your printers and settings.
+>
+> **Build it yourself instead:** clone this repository and double-click `build-windows.cmd`. It installs the .NET 10
+> SDK and Inno Setup if they're missing (with winget), builds the app, adds FFmpeg (built in WSL if you have it,
+> otherwise downloaded from the latest release) and writes the installer to `build\installer\`. Details:
+> [`windows/build.ps1`](windows/build.ps1).
+>
+> **Publishing a release** (maintainers): set `MARKETING_VERSION` in `project.yml`, then `git tag v<version>` and
+> `git push origin v<version>`. [`.github/workflows/release.yml`](.github/workflows/release.yml) builds both
+> installers and publishes them.
+
 [bambubar.app](https://bambubar.app) · [Download signed & notarized macOS builds and Windows installers ($9.99 Supporter license)](https://bambubar.app/download) · [Linux releases](https://github.com/rolottr/bambu-bar/releases/latest)
 
 ![Bambu Bar window touring three pages: the Printer page with a turning 3D P2S printing in gold PLA Silk+ at 65% with time left, controls, temperatures and fans; the Filament page with Bambu Lab spools by colour name and grams left, a SUNLU spool and the external spool; and All Printers, six printers with the paused one first](.github/assets/showcase.webp)
