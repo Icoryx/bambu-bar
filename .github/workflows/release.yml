@@ -90,9 +90,11 @@ jobs:
 
   # The Mac app, as upstream's CI builds it (scripts/package.sh), ad-hoc signed: this fork has no Apple Developer ID,
   # so it isn't notarized (Gatekeeper asks once: Privacy & Security > Open Anyway) and the desktop widget doesn't load.
+  # macos-latest, not upstream's macos-26: this repository never got a macos-26 runner. A failed Mac build doesn't stop
+  # the Windows release.
   macos:
     name: Mac app (unsigned)
-    runs-on: macos-26
+    runs-on: macos-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
@@ -103,6 +105,14 @@ jobs:
         run: |
           version=$(sed -n 's/^ *MARKETING_VERSION: *"\{0,1\}\([0-9.]*\).*/\1/p' project.yml | head -1)
           [[ "${{ github.ref_name }}" =~ ^v${version//./\\.}(-[0-9]+)?$ ]] || { echo "Tag ${{ github.ref_name }} isn't v$version or v$version-<n>"; exit 1; }
+      - name: Xcode 26
+        # The app needs Xcode 26's SDK; the runner may default to an older Xcode.
+        run: |
+          xcode=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          if [[ -n "$xcode" ]]; then sudo xcode-select -s "$xcode/Contents/Developer"; fi
+          xcodebuild -version
+          sw_vers
+          [[ "$(xcodebuild -version | head -1)" == "Xcode 26"* || "$(xcodebuild -version | head -1)" > "Xcode 26" ]] || { echo "No Xcode 26 on this runner"; exit 1; }
       - name: Install XcodeGen
         run: brew install xcodegen
       - name: Build and package (ad-hoc signed)
@@ -121,7 +131,7 @@ jobs:
 
   release:
     name: Publish the release
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: always() && startsWith(github.ref, 'refs/tags/v') && needs.installer.result == 'success'
     needs: [installer, macos]
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -159,6 +169,11 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           version=${TAG#v}; version=${version%%-*}
+          if ls release/*-macos.zip >/dev/null 2>&1; then
+            mac="**Mac** (macOS 26 or later): \`Bambu-Bar-${version}-macos.zip\`. Unzip it and move Bambu Bar.app to Applications. macOS blocks unsigned apps the first time: open it once, click **Done**, then **System Settings → Privacy & Security → Open Anyway**. The desktop widget doesn't work in this build (macOS loads widgets only from apps signed with a paid Apple developer account)."
+          else
+            mac="**Mac:** no build this time (the Mac build failed); the previous release may have one."
+          fi
           cat > notes.md <<EOF
           Bambu Bar ${version}: an unofficial community build of [Bambu Bar](https://github.com/clever-mechanisms/bambu-bar)'s open source code (MIT License), made by this repository's GitHub Actions. Not made or supported by Clever Mechanisms, and not signed.
 
@@ -166,9 +181,7 @@ jobs:
           Windows SmartScreen warns about unsigned installers: click **More info**, then **Run anyway**.
           The camera's FFmpeg is included. Desktop widgets are optional: the installer offers to download Rainmeter.
 
-          **Mac** (macOS 26 or later): \`Bambu-Bar-${version}-macos.zip\`. Unzip it and move Bambu Bar.app to Applications. macOS blocks
-          unsigned apps the first time: open it once, click **Done**, then **System Settings → Privacy & Security → Open Anyway**.
-          The desktop widget doesn't work in this build (macOS loads widgets only from apps signed with a paid Apple developer account).
+          ${mac}
 
           **Linux:** the creator publishes free packages on [their releases](https://github.com/clever-mechanisms/bambu-bar/releases/latest).
 
