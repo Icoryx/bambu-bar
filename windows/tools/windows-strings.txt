@@ -4,4 +4,9 @@
 Downloading…
 The license could not be saved in Windows Credential Manager. Try again, or restart Windows if it keeps failing.
 Widget background transparency
-Desktop widgets need Rainmeter, which isn't installed. Run the Bambu Bar installer again and choose **Desktop widgets (Rainmeter)**.
+Install Rainmeter
+Installing Rainmeter…
+Install Rainmeter first: desktop widgets need it.
+**Desktop widgets need Rainmeter**, which isn't installed. Bambu Bar can download it from the Rainmeter project and set it up just for the widgets; it won't change a Rainmeter you use yourself.
+Rainmeter is installed. You can add widgets now.
+Rainmeter couldn't be installed.

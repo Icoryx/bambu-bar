@@ -54,6 +54,8 @@
     <SkinFile Include="$(RepoRoot)rainmeter\Skins\BambuBar\**\*" Exclude="$(RepoRoot)rainmeter\Skins\BambuBar\README.md" />
     <Content Include="@(SkinFile)" Link="Skins\BambuBar\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Visible="false" />
     <Content Include="$(RepoRoot)LICENSE" Link="LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Visible="false" />
+    <!-- The pinned Rainmeter (URL and SHA-256), for installing it from the Widgets page (Widgets\WidgetHost.Install.cs). -->
+    <EmbeddedResource Include="$(RepoRoot)rainmeter\version.txt" LogicalName="rainmeter-version.txt" Visible="false" />
   </ItemGroup>
 
   <!-- Skins\version.txt: the app version and a hash of the skin files, so a rebuild with changed skins is copied too. -->

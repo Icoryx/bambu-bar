@@ -139,7 +139,7 @@ en.AlreadyInstalled=Bambu Bar %1 is already installed on this PC.%n%nReplace it 
 en.RainmeterTask=Desktop widgets (Rainmeter): downloads Rainmeter {#RainmeterVersion} from the Rainmeter project on GitHub
 en.RainmeterDownloading=Downloading Rainmeter for the desktop widgets...
 en.RainmeterInstalling=Setting up Rainmeter for the desktop widgets...
-en.RainmeterFailed=Rainmeter couldn't be set up, so the desktop widgets won't work (%1). Everything else does. To try again, run this installer again.
+en.RainmeterFailed=Rainmeter couldn't be set up, so the desktop widgets won't work (%1). Everything else does. To try again, open Bambu Bar's Widgets page and click Install Rainmeter.
 
 [Tasks]
 Name: "widgets"; Description: "{cm:RainmeterTask}"

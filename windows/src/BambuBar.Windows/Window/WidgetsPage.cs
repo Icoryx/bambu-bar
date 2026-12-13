@@ -35,6 +35,7 @@ internal sealed class WidgetsPage(WindowContext ctx) : Page(ctx)
             Children =
             {
                 W.PageHeader(Loc.T("Widgets"), Loc.T("Your printers on the desktop, in three sizes.")),
+                _rainmeter.Host,
                 _showcase.Root,
                 AddSection(),
             },
@@ -57,6 +58,44 @@ internal sealed class WidgetsPage(WindowContext ctx) : Page(ctx)
         _placedRegion.Show(string.Join("#", _placed.Select(w => $"{w.Config}|{w.Size}|{w.Serial}")) + "|" + printersKey + "|" + (Host is null),
             PlacedList);
         _steps.Show(Store.HasMultiplePrinters.ToString(), Steps);
+        var missing = Host is { RainmeterInstalled: false };
+        _rainmeter.Show($"{missing}|{Host?.InstallingRainmeter}", () =>
+        {
+            // Add Widget waits for Rainmeter, and says why.
+            if (Host is not null)
+            {
+                _add.IsEnabled = !missing;
+                Ui.Tip(_add, missing ? Loc.T("Install Rainmeter first: desktop widgets need it.") : null);
+            }
+            return missing ? RainmeterBar() : null;
+        });
+    }
+
+    /// <summary>Rainmeter draws the widgets; without it in the install folder an added widget would never appear. Says
+    /// so at the top of the page, with a button that installs it right here.</summary>
+    private Border RainmeterBar()
+    {
+        var installing = Host?.InstallingRainmeter == true;
+        var button = W.Button(installing ? Loc.T("Installing Rainmeter…") : Loc.T("Install Rainmeter"), InstallRainmeter, accent: true);
+        button.IsEnabled = !installing;
+        return W.InfoBar(Palette.Paused, Icons.Warning,
+            Loc.T("**Desktop widgets need Rainmeter**, which isn't installed. Bambu Bar can download it from the Rainmeter project and set it up just for the widgets; it won't change a Rainmeter you use yourself."),
+            Ctx, button);
+    }
+
+    private async void InstallRainmeter()
+    {
+        if (Host is not { } host) return;
+        try
+        {
+            await host.InstallRainmeterAsync();
+            Store.ShowToast(Loc.T("Rainmeter is installed. You can add widgets now."));
+        }
+        catch (Exception e)
+        {
+            Store.ShowToast($"{Loc.T("Rainmeter couldn't be installed.")} {e.Message}", error: true);
+            Refresh();
+        }
     }
 
     public override void Dispose()
@@ -68,7 +107,7 @@ internal sealed class WidgetsPage(WindowContext ctx) : Page(ctx)
     private Showcase? _showcase;
     private List<WidgetHost.Widget> _placed = [];
     private string _printersKey = "-";
-    private readonly Region _placedRegion = new(), _steps = new();
+    private readonly Region _placedRegion = new(), _steps = new(), _rainmeter = new();
     private WidgetHost.Size _addSize = WidgetHost.Size.Medium;
     private string? _addSerial;
     private Dropdown _sizePick = null!, _printerPick = null!;
@@ -133,16 +172,6 @@ internal sealed class WidgetsPage(WindowContext ctx) : Page(ctx)
         _add = W.Button(Loc.T("Add Widget"), AddWidget, accent: true, glyph: "");
         _add.IsEnabled = Host is not null;
         if (Host is null) Ui.Tip(_add, Loc.T("Widgets aren't available in this run of Bambu Bar."));
-        // Rainmeter draws the widgets; without it in the install folder an added widget would never appear.
-        if (Host is { RainmeterInstalled: false })
-        {
-            var missing = Loc.T("Desktop widgets need Rainmeter, which isn't installed. Run the Bambu Bar installer again and choose **Desktop widgets (Rainmeter)**.");
-            _add.IsEnabled = false;
-            Ui.Tip(_add, missing.Replace("**", "", StringComparison.Ordinal));
-            var note = W.Note(missing, ThemeKeys.TextPrimary, WRamp.Detail);
-            note.Margin = new Thickness(0, 0, 0, 10);
-            body.Children.Add(note);
-        }
         var row = new WrapPanel { Orientation = Orientation.Horizontal };
         foreach (var part in new FrameworkElement[] { Labeled(Loc.T("Size"), _sizePick), Labeled(Loc.T("Printer"), _printerPick), _add })
         {
