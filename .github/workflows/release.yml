@@ -101,6 +101,20 @@ jobs:
           pattern: Bambu-Bar-windows-*
           path: release
           merge-multiple: true
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: windows/ffmpeg/version.txt
+          sparse-checkout-cone-mode: false
+          path: repo
+      - name: FFmpeg's source (LGPL 2.1, section 6)
+        # The exact source the DLLs were built from (pinned with its SHA-256), offered from the same place as the DLLs.
+        run: |
+          pins=repo/windows/ffmpeg/version.txt
+          url=$(sed -n 's/^ffmpeg-url=//p' "$pins")
+          sha=$(sed -n 's/^ffmpeg-sha256=//p' "$pins")
+          curl -fsSL --retry 3 -o "release/$(basename "$url")" "$url"
+          echo "$sha  release/$(basename "$url")" | sha256sum -c -
       - name: Checksums
         working-directory: release
         run: |
@@ -119,6 +133,11 @@ jobs:
           Windows SmartScreen warns about unsigned installers: click **More info**, then **Run anyway**.
 
           The camera's FFmpeg is included. Desktop widgets are optional: the installer offers to download Rainmeter.
-          \`ffmpeg-win-*.zip\` are the same FFmpeg DLLs on their own (LGPL 2.1+, source offer inside), for building at home.
+          \`ffmpeg-win-*.zip\` are the same FFmpeg DLLs on their own (LGPL 2.1+), for building at home; \`ffmpeg-*.tar.xz\` is
+          the exact FFmpeg source they were built from, with \`windows/ffmpeg/build.sh\` and \`version.txt\` in this repository
+          saying how. Every installer has \`THIRD-PARTY-NOTICES.txt\` with the licenses of everything it contains.
+
+          Bambu Bar is made by [Clever Mechanisms](https://github.com/clever-mechanisms/bambu-bar) (MIT License). If you like it,
+          consider their [Supporter license](https://bambubar.app/download).
           EOF
           gh release create "$TAG" release/* --title "Bambu Bar ${TAG#v}" --notes-file notes.md --generate-notes

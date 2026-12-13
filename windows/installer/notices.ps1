@@ -68,6 +68,11 @@ $ffmpeg = Join-Path $App 'ffmpeg'
 Add-Section 'FFmpeg (ffmpeg\)' 'The camera is decoded with FFmpeg libraries, dynamically linked. What was built and where its source is:' @(
   (Join-Path $ffmpeg 'SOURCE.txt'), (Join-Path $ffmpeg 'LICENSE.txt'))
 
+# ha-bambulab: MIT. The HMS error texts in Assets\HMS (and protocol details) come from it; its license asks for this
+# notice in every copy.
+Add-Section 'ha-bambulab (Assets\HMS)' 'The HMS error texts and protocol details come from ha-bambulab (https://github.com/greghesp/ha-bambulab):' @(
+  (Join-Path $repo 'Resources/ThirdParty/ha-bambulab-LICENSE.txt'))
+
 $resources = Join-Path $App 'Skins/BambuBar/@Resources'
 Add-Section 'Nunito font (Skins\BambuBar\@Resources\Fonts)' '' @(Join-Path $resources 'Fonts/OFL.txt')
 Add-Section 'Fluent UI System Icons (Skins\BambuBar\@Resources\Icons)' '' @(Join-Path $resources 'Icons/LICENSE.txt')
