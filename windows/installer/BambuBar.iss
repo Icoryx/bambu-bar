@@ -41,29 +41,28 @@
 #define BuildUrl "https://github.com/Icoryx/bambu-bar"
 #define BundlesRainmeter DirExists(AddBackslash(SourceDir) + "Rainmeter")
 
-#if !BundlesRainmeter
-  #define RainmeterUrl ""
-  #define RainmeterSha256 ""
-  #define RainmeterVersion ""
-  #define RmFile FileOpen(AddBackslash(SourcePath) + "..\..\rainmeter\version.txt")
-  #if !RmFile
-    #error Can't read rainmeter\version.txt
+; Read always (the preprocessor evaluates #elif even inside a skipped #if), needed only when Rainmeter isn't bundled.
+#define RainmeterUrl ""
+#define RainmeterSha256 ""
+#define RainmeterVersion ""
+#define RmFile FileOpen(AddBackslash(SourcePath) + "..\..\rainmeter\version.txt")
+#if !RmFile
+  #error Can't read rainmeter\version.txt
+#endif
+#sub ReadRainmeterPin
+  #define public RmLine FileRead(RmFile)
+  #if Pos("url=", RmLine) == 1
+    #define public RainmeterUrl Trim(Copy(RmLine, 5))
+  #elif Pos("sha256=", RmLine) == 1
+    #define public RainmeterSha256 Trim(Copy(RmLine, 8))
+  #elif Pos("version=", RmLine) == 1
+    #define public RainmeterVersion Trim(Copy(RmLine, 9))
   #endif
-  #sub ReadRainmeterPin
-    #define public RmLine FileRead(RmFile)
-    #if Pos("url=", RmLine) == 1
-      #define public RainmeterUrl Trim(Copy(RmLine, 5))
-    #elif Pos("sha256=", RmLine) == 1
-      #define public RainmeterSha256 Trim(Copy(RmLine, 8))
-    #elif Pos("version=", RmLine) == 1
-      #define public RainmeterVersion Trim(Copy(RmLine, 9))
-    #endif
-  #endsub
-  #for {0; !FileEof(RmFile); 0} ReadRainmeterPin
-  #expr FileClose(RmFile)
-  #if RainmeterUrl == "" || RainmeterSha256 == ""
-    #error rainmeter\version.txt lacks url= or sha256=
-  #endif
+#endsub
+#for {0; !FileEof(RmFile); 0} ReadRainmeterPin
+#expr FileClose(RmFile)
+#if !BundlesRainmeter && (RainmeterUrl == "" || RainmeterSha256 == "")
+  #error rainmeter\version.txt lacks url= or sha256=
 #endif
 
 #if Arch == "x64"

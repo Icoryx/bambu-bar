@@ -11,6 +11,8 @@ permissions:
 jobs:
   build:
     name: macOS (universal)
+    # Icoryx/bambu-bar only ships the Windows installer: no macOS build there (its runners also queue for long).
+    if: github.repository != 'Icoryx/bambu-bar'
     runs-on: macos-26
     timeout-minutes: 30
     steps:
